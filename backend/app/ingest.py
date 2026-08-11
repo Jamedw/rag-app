@@ -1,4 +1,4 @@
-import time
+import logging
 from urllib.parse import urlparse
 
 from langchain_community.document_loaders import WebBaseLoader
@@ -14,6 +14,8 @@ from app.config import (
     EMBEDDING_MODEL,
     require_api_key,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class IngestError(Exception):
@@ -61,10 +63,12 @@ def _load_url(url: str):
 
 
 def _delete_source(vectorstore: Chroma, url: str) -> None:
+    # Best-effort: re-indexing a URL that was never previously ingested is not
+    # an error, so any backend failure here should not abort the ingest call.
     try:
         vectorstore.delete(where={"source": url})
-    except Exception:
-        pass
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Failed to delete existing chunks for %s: %s", url, exc)
 
 
 def ingest_urls(urls: list[str]) -> dict:

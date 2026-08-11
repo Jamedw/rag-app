@@ -1,0 +1,9 @@
+.venv
+venv
+__pycache__
+*.pyc
+.ruff_cache
+chroma_db
+.env
+.env.example
+test_integration.py
